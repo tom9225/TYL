@@ -1,0 +1,105 @@
+/* CSS Reset & Variables */
+:root {
+    --bg-dark: #0A192F;
+    --accent-yellow: #f4c20d;
+    --text-light: #ffffff;
+}
+body { 
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+    margin: 0; 
+    padding: 0; 
+    background-color: #f8f9fa; 
+    color: #333; 
+}
+
+/* 共用 TOOLBAR (導覽列) */
+.navbar {
+    background-color: var(--bg-dark);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+/* --- 替換/新增導覽列左側 Logo 區塊的樣式 --- */
+.logo-group {
+    display: flex;
+    align-items: center;
+    gap: 15px; /* 控制 Logo 與垂直線之間的間距 */
+}
+
+.logo-img {
+    height: 45px;
+    object-fit: contain; /* 確保圖片不變形 */
+}
+
+/* 垂直分隔線 */
+.vertical-divider {
+    width: 2px;
+    height: 35px;
+    background-color: rgba(255, 255, 255, 0.4); /* 半透明的白色線條，保持視覺乾淨 */
+    border-radius: 1px;
+}
+.nav-links { list-style: none; display: flex; gap: 25px; margin: 0; padding: 0; }
+.nav-links a { color: var(--text-light); text-decoration: none; font-weight: 600; transition: 0.3s; }
+.nav-links a:hover, .nav-links a.active { color: var(--accent-yellow); }
+.menu-toggle { display: none; color: white; font-size: 28px; cursor: pointer; }
+
+/* 主視覺 (僅首頁使用) */
+.hero {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    padding: 120px 20px;
+    text-align: center;
+    animation: fadeInUp 1.2s ease-out;
+    min-height: calc(100vh - 75px); /* 扣除導覽列高度 */
+    box-sizing: border-box;
+}
+.hero h1 { font-size: 3.5rem; margin: 0; font-weight: 900; letter-spacing: 2px; }
+.hero h1.outline { -webkit-text-stroke: 1.5px white; color: transparent; margin-top: -10px; }
+.hero .divider { width: 60px; height: 4px; background-color: var(--accent-yellow); margin: 20px auto; border-radius: 2px; }
+.hero p { font-size: 1.2rem; font-weight: 300; margin-bottom: 50px; }
+.hero .sub-title { font-size: 1.8rem; font-weight: bold; line-height: 1.5; }
+
+/* 共用內容區塊 */
+section { padding: 80px 20px; max-width: 900px; margin: auto; min-height: 70vh; }
+h2 { 
+    text-align: center; 
+    color: var(--bg-dark); 
+    border-bottom: 3px solid var(--accent-yellow); 
+    display: inline-block; 
+    padding-bottom: 10px; 
+    margin-bottom: 40px; 
+    position: relative;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+/* 表單樣式 */
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--bg-dark); }
+.form-group input, .form-group select, .form-group textarea { 
+    width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; font-family: inherit;
+}
+button { 
+    background-color: var(--bg-dark); color: white; border: none; padding: 12px 30px; font-size: 1.1rem; 
+    font-weight: bold; cursor: pointer; border-radius: 5px; transition: 0.3s; width: 100%;
+}
+button:hover { background-color: var(--accent-yellow); color: var(--bg-dark); }
+
+/* 最新消息樣式 */
+.news-item { background: white; padding: 20px; border-left: 5px solid var(--accent-yellow); margin-bottom: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-radius: 4px; }
+.news-date { font-size: 0.9rem; color: #666; margin-bottom: 5px; }
+
+/* 動畫與 RWD 手機版 */
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 768px) {
+    .nav-links { display: none; flex-direction: column; width: 100%; background: var(--bg-dark); position: absolute; top: 75px; left: 0; text-align: center; padding: 20px 0; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+    .nav-links.active { display: flex; }
+    .menu-toggle { display: block; }
+    .hero h1 { font-size: 2.2rem; }
+    .hero .sub-title { font-size: 1.3rem; }
+}

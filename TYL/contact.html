@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聯絡我們 - 2026 FIFA TDS</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* 聯絡我們專屬的表單微調 */
+        .name-group {
+            display: flex;
+            gap: 15px;
+        }
+        .name-group .form-group {
+            flex: 1; /* 讓姓名和稱謂並排 */
+        }
+        .error-message {
+            color: #d9534f;
+            font-size: 0.85rem;
+            margin-top: 5px;
+            display: none; /* 預設隱藏，驗證失敗才顯示 */
+        }
+        .input-error {
+            border-color: #d9534f !important;
+            background-color: #fdf2f2;
+        }
+        /* 手機版讓並排的欄位變成上下排列 */
+        @media (max-width: 600px) {
+            .name-group { flex-direction: column; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="navbar-placeholder"></div>
+
+    <section id="contact">
+        <h2>聯絡我們</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">有任何問題或建議？請填寫下方表單，我們會盡快回覆您。</p>
+        
+        <form id="contactForm" action="https://formspree.io/f/你的專屬代碼請填這裡" method="POST" novalidate>
+            
+            <div class="name-group">
+                <div class="form-group">
+                    <label for="contact_name">聯繫人姓名 <span style="color:red;">*</span></label>
+                    <input type="text" id="contact_name" name="聯絡人" required placeholder="請輸入您的姓名">
+                </div>
+                <div class="form-group" style="flex: 0.4;">
+                    <label for="title">稱謂</label>
+                    <select id="title" name="稱謂">
+                        <option value="先生">先生</option>
+                        <option value="女士">女士</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="contact_phone">聯繫電話 <span style="color:red;">*</span></label>
+                <input type="tel" id="contact_phone" name="電話" required placeholder="例如：0912345678">
+            </div>
+
+            <div class="form-group">
+                <label for="contact_email">Email <span style="color:red;">*</span></label>
+                <input type="email" id="contact_email" name="信箱" required placeholder="example@email.com">
+                <div id="email_error" class="error-message">請輸入有效的 Email 格式（需包含 @ 與正確的網域）</div>
+            </div>
+
+            <div class="form-group">
+                <label for="subject">主旨 <span style="color:red;">*</span></label>
+                <input type="text" id="subject" name="主旨" required placeholder="請簡述您的問題">
+            </div>
+
+            <div class="form-group">
+                <label for="message">內容 <span style="color:red;">*</span></label>
+                <textarea id="message" name="內容" rows="6" required placeholder="請詳細描述您的問題或需求..."></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn">送出訊息</button>
+        </form>
+    </section>
+
+    <script src="script.js"></script>
+
+    <script>
+        document.getElementById('contactForm').addEventListener('submit', function(event) {
+            const emailInput = document.getElementById('contact_email');
+            const emailError = document.getElementById('email_error');
+            const emailValue = emailInput.value.trim();
+            
+            // Email 格式驗證的正則表達式 (檢查是否有 @ 和 . 以及合理的網域名稱)
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!emailRegex.test(emailValue)) {
+                // 如果格式錯誤，阻止表單送出並顯示紅字提示
+                event.preventDefault(); 
+                emailInput.classList.add('input-error');
+                emailError.style.display = 'block';
+                emailInput.focus();
+            } else {
+                // 格式正確，清除錯誤提示並允許送出
+                emailInput.classList.remove('input-error');
+                emailError.style.display = 'none';
+                
+                // 註：這只是前端格式檢查。要檢查信箱是否「真的有人在使用（無效信箱）」，
+                // 通常需要後端寄送驗證信或付費 API，前端無法 100% 擋下假信箱。
+            }
+        });
+
+        // 當使用者重新輸入時，自動隱藏錯誤提示
+        document.getElementById('contact_email').addEventListener('input', function() {
+            this.classList.remove('input-error');
+            document.getElementById('email_error').style.display = 'none';
+        });
+    </script>
+</body>
+</html>

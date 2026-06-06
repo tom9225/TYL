@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>最新消息 - 2026 FIFA TDS</title>
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        /* =========================================
+           以下為「彈窗與動態讀取」專屬的 CSS 樣式
+           ========================================= */
+        
+        /* 讓最新消息的區塊有可點擊的視覺回饋 */
+        .news-item {
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .news-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* 彈窗遮罩層 (預設隱藏) */
+        .modal-overlay {
+            display: none; 
+            position: fixed;
+            z-index: 2000; /* 確保在最上層 */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(10, 25, 47, 0.85); /* 沿用主視覺深藍色當作半透明遮罩 */
+            backdrop-filter: blur(3px); /* 背景模糊增加質感 */
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        /* 彈窗主體盒 */
+        .modal-content {
+            background-color: #ffffff;
+            margin: 10vh auto; /* 距離頂部 10% 視窗高度，並水平置中 */
+            padding: 30px 40px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+            border-top: 6px solid var(--accent-yellow); /* 黃色點綴 */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        /* 彈窗顯示時的動畫狀態 */
+        .modal-overlay.show {
+            display: block;
+            opacity: 1;
+        }
+        .modal-overlay.show .modal-content {
+            transform: translateY(0);
+        }
+
+        /* 設計感叉叉 (關閉按鈕) */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #aaa;
+            font-size: 32px;
+            font-weight: bold;
+            line-height: 1;
+            cursor: pointer;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .close-btn:hover {
+            color: var(--bg-dark);
+            transform: scale(1.1);
+        }
+
+        /* 彈窗內的文字排版 */
+        .modal-title {
+            color: var(--bg-dark);
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+        }
+        .modal-date {
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        .modal-body-text {
+            line-height: 1.6;
+            color: #444;
+            white-space: pre-wrap; /* 關鍵：保留試算表內儲存格的換行格式 */
+        }
+    </style>
+</head>
+<body>
+    <div id="navbar-placeholder"></div>
+    <section id="news">
+        <h2>最新消息</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 30px;">點擊消息列表可查看完整公告內容</p>
+        
+        <div id="news-container"></div>
+    </section>
+
+    <div id="newsModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle" class="modal-title">標題</h3>
+            <div id="modalDate" class="modal-date">日期</div>
+            <div id="modalBody" class="modal-body-text">完整內容</div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+
+    <script>
+        // --- 彈窗開關控制邏輯 ---
+        const modal = document.getElementById("newsModal");
+        
+        function openModal(title, date, content) {
+            document.getElementById("modalTitle").textContent = title;
+            document.getElementById("modalDate").textContent = date;
+            document.getElementById("modalBody").textContent = content;
+            
+            modal.classList.add("show");
+            document.body.style.overflow = "hidden"; // 打開時鎖定網頁背景防止滾動
+        }
+
+        function closeModal() {
+            modal.classList.remove("show");
+            document.body.style.overflow = "auto"; // 關閉時恢復滾動
+        }
+
+        // 點擊彈窗外部遮罩處可直接關閉
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // --- 雲端試算表資料讀取邏輯 ---
+        document.addEventListener("DOMContentLoaded", function() {
+            // 解析出你的試算表 ID
+            const sheetId = '1_7CRfbAURTuBNh7OLkhQPHtt7780IncgHOqxg6QbF5k';
+            const url = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+
+            const container = document.getElementById('news-container');
+            // 載入中的提示動畫提示
+            container.innerHTML = '<p style="text-align:center; color:#666;">正在從雲端載入最新消息...</p>';
+
+            fetch(url)
+                .then(res => res.text())
+                .then(responseText => {
+                    // 清理 Google 回傳的 jsonp 封裝字串，解析成純 JSON 物件
+                    const jsonString = responseText.substring(responseText.indexOf("{"), responseText.lastIndexOf("}") + 1);
+                    const data = JSON.parse(jsonString);
+                    const rows = data.table.rows;
+                    
+                    container.innerHTML = ''; // 清空載入中提示
+
+                    rows.forEach(row => {
+                        // 確保該列有資料存在
+                        if (!row.c || row.c.length < 2) return;
+
+                        // 對應你的規則：第一格(日期)、第二格(標題)、第三格(詳情)
+                        const date = row.c[0] ? (row.c[0].f || row.c[0].v) : '';
+                        const title = row.c[1] ? row.c[1].v : '';
+                        const details = row.c[2] ? row.c[2].v : '';
+
+                        // 如果沒有標題，則自動跳過該列不顯示
+                        if (!title) return;
+
+                        // 建立外層公告按鈕元素
+                        const newsItem = document.createElement('div');
+                        newsItem.className = 'news-item';
+                        
+                        newsItem.innerHTML = `
+                            <div class="news-date">${date}</div>
+                            <div>${title} <span style="color:#888; font-size:0.85rem; margin-left:5px;"></span></div>
+                        `;
+
+                        // 使用事件監聽器綁定，安全傳遞富文本資料至彈窗
+                        newsItem.addEventListener('click', () => {
+                            openModal(title, date, details);
+                        });
+
+                        container.appendChild(newsItem);
+                    });
+
+                    // 若試算表內完全沒有可用的消息列
+                    if (container.children.length === 0) {
+                        container.innerHTML = '<p style="text-align:center; color:#666;">目前尚無任何最新消息。</p>';
+                    }
+                })
+                .catch(err => {
+                    console.error("試算表讀取發生錯誤:", err);
+                    container.innerHTML = `
+                        <p style="text-align:center; color:#d9534f; font-weight:bold;">
+                            ⚠️ 無法連線讀取公告資料。<br>
+                            <span style="font-size:0.9rem; font-weight:normal; color:#666;">
+                                請確保您的 Google 試算表右上角「共用」已開啟為：<b>「知道連結的任何人都能檢視」</b>。
+                            </span>
+                        </p>`;
+                });
+        });
+    </script>
+
+</body>
+</html>

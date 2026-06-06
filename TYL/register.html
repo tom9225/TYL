@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>註冊報名 - 2026 FIFA TDS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="navbar-placeholder"></div>
+    <section id="register">
+        <h2>註冊報名</h2>
+        <form action="#" method="POST">
+            <div class="form-group">
+                <label for="team">球隊名稱</label>
+                <input type="text" id="team" required placeholder="請輸入完整球隊名稱">
+            </div>
+            <div class="form-group">
+                <label for="category">參賽組別</label>
+                <select id="category">
+                    <option value="U6">U6 組</option>
+                    <option value="U12">U12 組</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="contact_name">總教練 / 聯絡人姓名</label>
+                <input type="text" id="contact_name" required>
+            </div>
+            <div class="form-group">
+                <label for="contact_phone">聯絡電話</label>
+                <input type="tel" id="contact_phone" required>
+            </div>
+            <button type="submit">確認送出報名</button>
+        </form>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
